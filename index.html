@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spotify Clone 2.3 - Full Features</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+  --green:#1db954;
+  --bg:#121212;
+  --card:#181818;
+  --hover:#282828;
+  --text:#fff;
+  --muted:#b3b3b3;
+  --active-link:#fff;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Poppins', sans-serif;
+  background:#000;
+  color:var(--text);
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+/* APP */
+.app{
+  flex-grow:1;
+  background:var(--bg);
+  overflow:hidden;
+  max-width:720px;
+  width:100%;
+  margin:0 auto;
+  position:relative;
+}
+@media (min-width: 768px) {
+  .app {
+    border-radius: 16px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6);
+    margin: 20px auto;
+    height: 90vh; 
+  }
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  align-items:center;
+  padding:16px;
+  gap:12px;
+  position:sticky;
+  top:0;
+  background:var(--bg);
+  z-index:10;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:700;
+  font-size:18px;
+  cursor:pointer;
+}
+.logo i{color:var(--green);font-size:24px;transition:.3s}
+.header button{
+  margin-left:auto;
+  background:none;
+  border:none;
+  color:var(--muted);
+  font-size:20px;
+  cursor:pointer;
+  transition:.3s;
+}
+.header button:hover{color:var(--text);transform:scale(1.1)}
+
+/* NAVIGATION (FOOTER) */
+.nav-bar{
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  height:60px;
+  background:rgba(0,0,0,.9);
+  display:flex;
+  justify-content:space-around;
+  align-items:center;
+  z-index:100;
+  border-top:1px solid #181818;
+  max-width:720px;
+  margin:0 auto;
+}
+@media (min-width: 768px) {
+  .nav-bar {
+    position: absolute;
+    bottom: 0;
+    border-radius: 0 0 16px 16px;
+  }
+}
+.nav-item{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  text-decoration:none;
+  transition:.2s;
+  cursor:pointer;
+}
+.nav-item i{font-size:20px;margin-bottom:2px}
+.nav-item.active{color:var(--active-link);transform:scale(1.05);}
+
+/* PAGE CONTENT WRAPPER */
+.page-wrapper {
+  overflow-y: auto;
+  padding-bottom: 60px;
+  max-height: calc(100vh - 56px);
+  position: relative;
+}
+@media (min-width: 768px) {
+  .page-wrapper {
+    max-height: calc(90vh - 56px);
+  }
+}
+
+/* PAGES & ANIMATION (60 FPS Smooth) */
+.page{
+  display:none;
+  padding:20px 20px 0 20px;
+  width:100%;
+  min-height:100%;
+  background:var(--bg);
+  transition: transform 0.4s ease-out, opacity 0.4s ease-out;
+  will-change: transform, opacity;
+}
+.page.active{
+    display:block;
+    transform: translateX(0);
+    opacity: 1;
+}
+.page.enter-right{ 
+    display:block;
+    transform: translateX(100%);
+    opacity: 0;
+}
+.page.exit-left{ 
+    display:block;
+    transform: translateX(-30%);
+    opacity: 0;
+}
+
+/* HOME & LISTS */
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:16px;
+  margin-top:10px;
+  padding-bottom: 20px;
+}
+.card{
+  background:var(--card);
+  padding:12px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.3s;
+}
+.card:active{
+  transform:scale(0.98);
+}
+.card:hover{
+  background:var(--hover);
+  transform:scale(1.02);
+}
+.card-image-wrapper{
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1/1;
+}
+.card-image-wrapper img{
+  width:100%;
+  height:100%;
+  object-fit: cover;
+  border-radius:10px;
+  box-shadow:0 8px 15px rgba(0,0,0,.3);
+}
+
+/* DETAIL PAGE STYLES */
+.detail-header{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 20px;
+    padding-bottom: 30px;
+    position: relative;
+}
+.detail-header img{
+    width: 180px;
+    height: 180px;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.6);
+    margin-bottom: 15px;
+}
+.detail-header h2{font-size: 24px;}
+.detail-header p{color: var(--muted); margin-top: 5px; font-size: 14px;}
+.detail-header button.back-btn{
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 24px;
+    padding: 10px;
+    cursor: pointer;
+    z-index: 5;
+}
+
+.song-list-item{
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background-color .2s;
+}
+.song-list-item:hover{
+    background-color: var(--card);
+}
+.song-list-item .index{
+    width: 30px;
+    text-align: center;
+    color: var(--muted);
+}
+.song-list-item .info{
+    flex-grow: 1;
+}
+.song-list-item .info h4{
+    font-size: 16px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.song-list-item .info p{
+    font-size: 12px;
+    color: var(--muted);
+}
+.song-list-item .icon{
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 10px;
+}
+
+/* PLAYER */
+.progress {
+  width: 100%;
+  height: 4px;
+  background: var(--muted);
+  border-radius: 2px;
+  margin: 20px 0 8px;
+  cursor: pointer;
+  overflow: hidden;
+}
+.bar {
+  height: 100%;
+  background: var(--green);
+  width: 0%;
+  transition: width 0.1s;
+}
+.time {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.player-controls {
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    align-items:center;
+    margin-top:25px;
+}
+.player-controls button {
+    background:none;
+    border:none;
+    color:var(--muted);
+    font-size:22px;
+    cursor:pointer;
+    transition:.3s;
+}
+.player-controls button:hover{color:var(--text);transform:scale(1.15)}
+.player-controls .play{font-size:40px;color:var(--text)}
+.player-controls .play:hover{color:var(--green)}
+.active{color:var(--green)!important}
+
+/* COVER IMAGE */
+.cover {
+  width: 240px;
+  height: 240px;
+  border-radius: 12px;
+  box-shadow: 0 15px 50px rgba(0,0,0,.6);
+  margin: 0 auto;
+  display: block;
+}
+
+/* MINI PLAYER */
+.mini{
+  position:fixed;
+  bottom:60px;
+  left:0;
+  right:0;
+  background:var(--card);
+  border-radius:12px;
+  padding:10px 16px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  box-shadow:0 0 30px rgba(0,0,0,.6);
+  cursor:pointer;
+  margin:0 10px;
+  transition:bottom .3s ease-out;
+  z-index: 90;
+}
+@media (min-width: 768px) {
+  .mini{
+    bottom: 76px;
+    margin: 0 20px;
+    position: absolute; 
+  }
+}
+.mini img{
+  width:46px;
+  height:46px;
+  border-radius:8px;
+}
+.mini strong{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:180px; 
+}
+.mini.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<div class="header" id="main-header">
+  <div class="logo" onclick="nav('home')">
+    <i class="fab fa-spotify"></i>
+    Spotify 2.3
+  </div>
+  <button onclick="nav('search')"><i class="fas fa-search"></i></button>
+</div>
+
+<div class="page-wrapper" id="page-wrapper">
+    <div id="home" class="page active">
+      <h2>Good Evening 👋</h2>
+      <div id="home-content">
+        <h3>Top 50 Indonesia</h3>
+        <div class="grid" id="list-top50"></div>
+
+        <h3 style="margin-top:30px">Rekomendasi Album</h3>
+        <div class="grid" id="list-album"></div>
+      </div>
+    </div>
+
+    <div id="search" class="page">
+      <input id="q" placeholder="Cari lagu..." onkeydown="handleSearch(event)" style="width:100%; padding:12px; border-radius:8px; border:none; background:var(--card); color:var(--text); margin-bottom:20px;">
+      <div class="grid" id="list"></div>
+      <p style="color:var(--muted); margin-top:20px;">Love D< </p>
+    </div>
+
+    <div id="detail" class="page">
+        <div class="detail-header">
+            <button class="back-btn" onclick="back()"><i class="fas fa-arrow-left"></i></button>
+            <img id="detail-cover" alt="Cover Album">
+            <p style="text-transform: uppercase; font-size: 12px; font-weight: 500; color: var(--text)">Playlist</p>
+            <h2 id="detail-title">Judul Playlist/Album</h2>
+            <p id="detail-artist">Pembuat Playlist</p>
+            <p id="detail-count" style="font-size:12px; margin-top: 10px; color: var(--muted)"></p>
+        </div>
+        
+        <div id="detail-song-list">
+            <!-- Song list will be inserted here -->
+        </div>
+    </div>
+
+    <div id="player" class="page" style="text-align:center; padding-top:40px">
+        <img id="cover" class="cover" src="https://picsum.photos/240?random=1">
+        <div class="info" style="margin-top: 30px;">
+          <h2 id="title">Judul Lagu</h2>
+          <p id="artist" style="color:var(--muted)">Nama Artis</p>
+          
+          <div class="progress" id="prog">
+            <div class="bar" id="bar"></div>
+          </div>
+          <div class="time">
+            <span id="cur">0:00</span>
+            <span id="dur">0:00</span>
+          </div>
+
+          <div class="player-controls">
+            <button id="sh"><i class="fas fa-shuffle"></i></button>
+            <button onclick="prev()"><i class="fas fa-backward"></i></button>
+            <button id="pp" class="play"><i class="fas fa-play"></i></button>
+            <button onclick="next()"><i class="fas fa-forward"></i></button>
+            <button id="rp"><i class="fas fa-repeat"></i></button>
+          </div>
+          
+          <div class="player-controls" style="margin-top:15px;gap:40px">
+            <button id="like" onclick="toggleFavorite()">
+              <i class="far fa-heart"></i>
+            </button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="favorite" class="page">
+        <h2>Lagu Favorit</h2>
+        <div class="grid" id="list-favorite">
+          </div>
+    </div>
+
+    <div id="recently" class="page">
+      <h2>Baru Diputar</h2>
+      <div class="grid" id="list-recently">
+        </div>
+    </div>
+</div>
+
+</div>
+
+<div class="mini hidden" id="mini" onclick="nav('player')">
+  <img id="miniCover" src="https://picsum.photos/46?random=1">
+  <div>
+    <strong id="miniTitle">Tidak ada lagu</strong><br>
+    <small id="miniArtist">Pilih lagu untuk diputar</small>
+  </div>
+</div>
+
+<div class="nav-bar">
+  <a class="nav-item active" id="nav-home" onclick="nav('home')">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a class="nav-item" id="nav-favorite" onclick="nav('favorite')">
+    <i class="fas fa-heart"></i>
+    <span>Favorit</span>
+  </a>
+  <a class="nav-item" id="nav-recently" onclick="nav('recently')">
+    <i class="fas fa-history"></i>
+    <span>History</span>
+  </a>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const API='https://api.deline.web.id/downloader/spotifyplay'
+const audio=document.getElementById('audio')
+
+// Deklarasi elemen DOM
+const list = document.getElementById('list');
+const listTop50 = document.getElementById('list-top50');
+const listAlbum = document.getElementById('list-album');
+const listFavorite = document.getElementById('list-favorite');
+const listRecently = document.getElementById('list-recently');
+const q = document.getElementById('q');
+const cover = document.getElementById('cover');
+const title = document.getElementById('title');
+const artist = document.getElementById('artist');
+const mini = document.getElementById('mini');
+const miniCover = document.getElementById('miniCover');
+const miniTitle = document.getElementById('miniTitle');
+const miniArtist = document.getElementById('miniArtist');
+const pp = document.getElementById('pp');
+const rp = document.getElementById('rp');
+const sh = document.getElementById('sh');
+const like = document.getElementById('like');
+const bar = document.getElementById('bar');
+const cur = document.getElementById('cur');
+const dur = document.getElementById('dur');
+const prog = document.getElementById('prog');
+
+const navHome = document.getElementById('nav-home');
+const navFavorite = document.getElementById('nav-favorite');
+const navRecently = document.getElementById('nav-recently');
+
+// Deklarasi halaman
+const home = document.getElementById('home');
+const search = document.getElementById('search');
+const detail = document.getElementById('detail');
+const player = document.getElementById('player');
+const favorite = document.getElementById('favorite');
+const recently = document.getElementById('recently');
+
+const pages = {home, search, detail, player, favorite, recently};
+const navItems = {home: navHome, favorite: navFavorite, recently: navRecently};
+
+// Variabel global
+let listData = [];
+let i = 0;
+let shuffle = false;
+let repeat = false;
+let historyStack = ['home'];
+let favorites = [];
+let recentlyPlayed = [];
+let currentPlaylist = [];
+
+// --- DATA SIMULASI (Mengandung Playlist/Album) ---
+const playlistData = [
+    { 
+        id: 'top50',
+        type: 'Playlist',
+        title: 'Top Hits Indonesia', 
+        artist: 'Spotify', 
+        cover: 'https://picsum.photos/200?random=101', 
+        songs: [
+            { title: 'Sedia aku sebelum Hujan', artist: 'idgitaf', cover: 'https://picsum.photos/200?random=10', url: '#' },
+            { title: 'Everything u are', artist: 'Hindia', cover: 'https://picsum.photos/200?random=11', url: '#' },
+            { title: 'Lagu Nyata (Cari dulu)', artist: 'Artis Z', cover: 'https://picsum.photos/200?random=12', url: '#' },
+            { title: 'Lagu Top 4', artist: 'Artis W', cover: 'https://picsum.photos/200?random=13', url: '#' }
+        ]
+    },
+    { 
+        id: 'album_chill',
+        type: 'Album',
+        title: 'Chill Vibes Only', 
+        artist: 'Chill Master', 
+        cover: 'https://picsum.photos/200?random=102', 
+        songs: [
+            { title: 'Lofi Track A', artist: 'Lofi Guy', cover: 'https://picsum.photos/200?random=14', url: '#' },
+            { title: 'Beat Santai B', artist: 'Sleepy Beats', cover: 'https://picsum.photos/200?random=15', url: '#' },
+            { title: 'Mellow Tune C', artist: 'Jazzy Joe', cover: 'https://picsum.photos/200?random=16', url: '#' }
+        ]
+    },
+    { 
+        id: 'album_pop',
+        type: 'Album',
+        title: 'Pop Nostalgia', 
+        artist: 'Various Artist', 
+        cover: 'https://picsum.photos/200?random=103', 
+        songs: [
+            { title: 'Pop Hit 90s 1', artist: 'Asep', cover: 'https://picsum.photos/200?random=17', url: '#' },
+            { title: 'Pop Hit 90s 2', artist: 'Bambang', cover: 'https://picsum.photos/200?random=18', url: '#' },
+        ]
+    }
+];
+
+// --- FUNGSI NAVIGASI & ANIMASI ---
+
+function setPageTransition(target, direction) {
+    const currentPage = document.querySelector('.page.active');
+    const targetPage = pages[target];
+
+    if (!currentPage || !targetPage || currentPage === targetPage) return;
+
+    Object.values(pages).forEach(p => {
+        p.classList.remove('active', 'enter-right', 'exit-left');
+        p.style.display = 'none'; 
+    });
+
+    targetPage.style.display = 'block';
+
+    if (direction === 'forward') {
+        targetPage.classList.add('enter-right');
+        
+        setTimeout(() => {
+            if (currentPage) currentPage.classList.add('exit-left');
+            targetPage.classList.remove('enter-right');
+            targetPage.classList.add('active');
+            
+            setTimeout(() => {
+                if (currentPage) currentPage.style.display = 'none';
+            }, 400); 
+
+            pageWrapper.scrollTop = 0; 
+        }, 10);
+    } else if (direction === 'back') {
+        if (currentPage) currentPage.classList.add('exit-left');
+        targetPage.classList.add('active');
+        
+        setTimeout(() => {
+            if (currentPage) currentPage.style.display = 'none';
+        }, 400); 
+        pageWrapper.scrollTop = 0; 
+    } else { 
+        Object.values(pages).forEach(p => p.classList.remove('active'));
+        targetPage.classList.add('active');
+        targetPage.style.display = 'block';
+        pageWrapper.scrollTop = 0; 
+    }
+}
+
+function nav(p){
+    const currentP = historyStack[historyStack.length - 1];
+
+    if (p === currentP) return;
+
+    if(p === 'home' || p === 'favorite' || p === 'recently'){
+        historyStack = [p]; 
+        setPageTransition(p, 'jump');
+    } else {
+        if(historyStack.includes(p)){
+            historyStack = historyStack.filter(item => item !== p); 
+        }
+        historyStack.push(p);
+        setPageTransition(p, 'forward');
+    }
+    
+    // Update Nav Bar Active State
+    Object.values(navItems).forEach(x=>x.classList.remove('active'))
+    if(navItems[p]){
+      navItems[p].classList.add('active')
+    }
+
+    // Tampilkan/Sembunyikan Mini Player
+    mini.classList.toggle('hidden', p==='player'||p==='detail')
+    
+    // Refresh list saat masuk ke Favorite atau Recently Played
+    if(p === 'favorite') renderFavorite();
+    if(p === 'recently') renderRecentlyPlayed();
+}
+
+function back(){
+    if(historyStack.length <= 1) return nav('home'); 
+
+    const exitPage = historyStack.pop();
+    const targetPage = historyStack[historyStack.length - 1];
+    
+    setPageTransition(targetPage, 'back');
+    
+    mini.classList.toggle('hidden', targetPage==='player'||targetPage==='detail')
+}
+
+// --- FUNGSI RENDER LISTING ---
+
+function renderGrid(listElement, data, isPlaylistCard = true){
+  if (!listElement) return;
+  
+  listElement.innerHTML = data.length === 0 ? '<p style="color:var(--muted)">Tidak ada data.</p>' : ''
+  data.forEach((item,idx)=>{
+    // Jika itu adalah kartu playlist/album
+    if (isPlaylistCard) {
+        listElement.innerHTML+=`
+        <div class="card" onclick="navDetail('${item.id}')">
+          <div class="card-image-wrapper">
+              <img src="${item.cover}" alt="${item.title}" onerror="this.src='https://picsum.photos/200?random=999'">
+          </div>
+          <h4>${item.title}</h4>
+          <p>${item.type} oleh ${item.artist}</p>
+        </div>`
+    } else { // Jika itu adalah kartu lagu tunggal (Favorite/Recently Played/Search)
+        listElement.innerHTML+=`
+        <div class="card" onclick="playSingleSong('${item.id}')">
+          <div class="card-image-wrapper">
+              <img src="${item.cover}" alt="${item.title}" onerror="this.src='https://picsum.photos/200?random=999'">
+          </div>
+          <h4>${item.title}</h4>
+          <p>Lagu oleh ${item.artist}</p>
+        </div>`
+    }
+  })
+}
+
+// --- FUNGSI DETAIL PLAYLIST/ALBUM ---
+
+function navDetail(playlistId) {
+    const playlist = playlistData.find(p => p.id === playlistId);
+    if (!playlist) return;
+
+    // 1. Update Detail Header
+    document.getElementById('detail-cover').src = playlist.cover;
+    document.getElementById('detail-title').textContent = playlist.title;
+    document.getElementById('detail-artist').textContent = playlist.artist;
+    document.getElementById('detail-count').textContent = `${playlist.songs.length} Lagu`;
+    
+    // 2. Set currentPlaylist (digunakan untuk daftar lagu)
+    currentPlaylist = playlist.songs.map((song, index) => ({
+        ...song,
+        id: `${playlistId}_${index}` // Berikan ID unik untuk lagu tunggal
+    }));
+    
+    // 3. Render Song List
+    const songListEl = document.getElementById('detail-song-list');
+    songListEl.innerHTML = '';
+    currentPlaylist.forEach((s, index) => {
+        songListEl.innerHTML += `
+        <div class="song-list-item" onclick="playSongInDetail(${index})">
+            <span class="index">${index + 1}</span>
+            <div class="info">
+                <h4>${s.title}</h4>
+                <p>${s.artist}</p>
+            </div>
+            <span class="icon"><i class="fas fa-ellipsis-v"></i></span>
+        </div>`;
+    });
+
+    // 4. Navigasi ke halaman detail
+    nav('detail');
+}
+
+function playSongInDetail(index){
+    // Ketika lagu di detail diputar, set listData global ke currentPlaylist (lagu di playlist ini)
+    listData = currentPlaylist; 
+    play(index);
+}
+
+// --- FUNGSI SEARCH & PLAYBACK ---
+
+async function searchSong(q){
+  try {
+    const r = await fetch(API+'?q='+encodeURIComponent(q))
+    const j = await r.json()
+    if(!j.status){
+      list.innerHTML = '<p style="color:var(--muted)">Lagu tidak ditemukan. Coba kata kunci lain.</p>'
+      return
+    }
+    const s = {
+      title: j.result.metadata.title || 'Judul tidak diketahui',
+      artist: j.result.metadata.artist || 'Artis tidak diketahui',
+      cover: j.result.metadata.cover || 'https://picsum.photos/200?random=999',
+      url: j.result.dlink || '#',
+      id: 'search_' + Date.now()
+    }
+    
+    listData = [s]; 
+    
+    // Render hasil search di halaman search
+    renderGrid(list, listData, false); // isPlaylistCard = false
+
+    play(0); 
+  } catch (error) {
+    list.innerHTML = '<p style="color:var(--muted)">Terjadi kesalahan saat mencari. Coba lagi nanti.</p>'
+    console.error('Search error:', error)
+  }
+}
+
+function handleSearch(e){
+    if(e.key === 'Enter' && q.value.trim()){
+        searchSong(q.value)
+    } else if (e.key === 'Enter' && !q.value.trim()){
+        list.innerHTML = '<p style="color:var(--muted)">Masukkan kata kunci untuk mencari.</p>'
+    } else if (q.value.trim() === '') {
+         list.innerHTML = '<p style="color:var(--muted)">Tekan Enter untuk mencari.</p>'
+    }
+}
+
+function playSingleSong(id){
+    // Fungsi ini dipanggil dari kartu di Favorite/Recently Played. 
+    // Kita harus mencari lagu berdasarkan ID-nya di global listData.
+    const index = listData.findIndex(s => s.id === id);
+    if(index > -1) play(index);
+}
+
+function play(n){
+  i = n
+  const s = listData[i]
+  if(!s) {
+    alert('Tidak ada lagu yang bisa diputar.');
+    return;
+  }
+  
+  if(s.url === '#'){
+      alert('Lagu simulasi, tidak bisa diputar. Silakan cari lagu nyata melalui fitur Search.');
+      return;
+  }
+  
+  // Update Player & Mini Player UI
+  cover.src = miniCover.src = s.cover
+  title.textContent = miniTitle.textContent = s.title
+  artist.textContent = miniArtist.textContent = s.artist
+  
+  // Set Audio
+  audio.src = s.url
+  audio.play().catch(e => {
+    console.error('Play error:', e)
+    alert('Tidak dapat memutar audio. URL mungkin tidak valid.')
+  })
+  
+  // Update UI State
+  pp.innerHTML = '<i class="fas fa-pause"></i>'
+  
+  // Update Favorite Button State
+  const isFav = favorites.some(fav => fav.id === s.id);
+  like.innerHTML = isFav ? '<i class="fas fa-heart"></i>' : '<i class="far fa-heart"></i>';
+  like.classList.toggle('active', isFav);
+
+  // Tambahkan ke Recently Played (cek duplikasi berdasarkan ID)
+  const existingIndex = recentlyPlayed.findIndex(item => item.id === s.id);
+  if (existingIndex > -1) {
+    recentlyPlayed.splice(existingIndex, 1); // Hapus yang lama
+  }
+  recentlyPlayed.unshift(s); // Tambahkan di awal
+  
+  nav('player')
+}
+
+pp.onclick = () => {
+  if (audio.paused) {
+    audio.play()
+    pp.innerHTML = '<i class="fas fa-pause"></i>'
+  } else {
+    audio.pause()
+    pp.innerHTML = '<i class="fas fa-play"></i>'
+  }
+}
+
+function next(){
+  if (listData.length === 0) return;
+  i = shuffle ? Math.random() * listData.length | 0 : (i + 1) % listData.length
+  play(i)
+}
+function prev(){
+  if (listData.length === 0) return;
+  i = (i - 1 + listData.length) % listData.length
+  play(i)
+}
+
+rp.onclick = () => {
+  repeat = !repeat
+  audio.loop = repeat
+  rp.classList.toggle('active', repeat)
+}
+
+sh.onclick = () => {
+  shuffle = !shuffle
+  sh.classList.toggle('active', shuffle)
+}
+
+audio.onended = () => {
+    if(repeat) {
+      audio.currentTime = 0
+      audio.play()
+    } else {
+      next()
+    }
+}
+
+// Kontrol Waktu & Progress
+audio.ontimeupdate = () => {
+  bar.style.width = (audio.currentTime / audio.duration * 100 || 0) + '%'
+  cur.textContent = f(audio.currentTime)
+  dur.textContent = f(audio.duration)
+}
+
+prog.onclick = e => {
+  if (audio.duration) {
+    audio.currentTime = (e.offsetX / prog.offsetWidth) * audio.duration
+  }
+}
+
+function f(t){
+  if (!t || isNaN(t)) return '0:00'
+  const minutes = Math.floor(t / 60)
+  const seconds = Math.floor(t % 60)
+  return minutes + ':' + String(seconds).padStart(2, '0')
+}
+
+// --- FUNGSI FAVORITE & RECENTLY PLAYED BARU ---
+
+function toggleFavorite(){
+    const currentSong = listData[i];
+    if(!currentSong) return;
+
+    // Pastikan lagu memiliki ID unik (ini dibuat di search/navDetail)
+    if(!currentSong.id) {
+      alert('Lagu tidak memiliki ID unik untuk disimpan sebagai favorit.')
+      return
+    }
+
+    const favIndex = favorites.findIndex(fav => fav.id === currentSong.id);
+
+    if(favIndex > -1){
+        favorites.splice(favIndex, 1);
+        like.innerHTML = '<i class="far fa-heart"></i>';
+        like.classList.remove('active');
+    } else {
+        favorites.unshift(currentSong);
+        like.innerHTML = '<i class="fas fa-heart"></i>';
+        like.classList.add('active');
+    }
+    // Tidak perlu render di sini, hanya saat masuk ke halaman Favorite.
+}
+
+function renderFavorite(){
+    // Untuk halaman Favorite/History, kita perlu memastikan listData global juga berisi data mereka
+    // agar saat user mengklik kartu, fungsi play() bisa menemukan lagunya
+    listData = favorites;
+    renderGrid(listFavorite, favorites, false); // isPlaylistCard = false
+}
+
+function renderRecentlyPlayed(){
+    listData = recentlyPlayed;
+    renderGrid(listRecently, recentlyPlayed, false); // isPlaylistCard = false
+}
+
+// Initialization
+function init(){
+    // Tambahkan ID unik ke semua lagu simulasi agar fitur Favorite dan Recently Played berfungsi
+    playlistData.forEach(playlist => {
+        playlist.songs = playlist.songs.map((song, index) => ({
+            ...song,
+            id: `${playlist.id}_${index}` // ID unik (ex: top50_0)
+        }));
+    });
+    
+    const top50List = playlistData.filter(p => p.id === 'top50');
+    const albumList = playlistData.filter(p => p.id.startsWith('album_'));
+    
+    // Render data simulasi di Home
+    renderGrid(listTop50, top50List, true) // isPlaylistCard = true
+    renderGrid(listAlbum, albumList, true) // isPlaylistCard = true
+    
+    // Inisialisasi mini player
+    miniCover.src = 'https://picsum.photos/46?random=1'
+    miniTitle.textContent = 'Tidak ada lagu'
+    miniArtist.textContent = 'Pilih lagu untuk diputar'
+}
+
+// Event Listeners
+window.onload = init
+
+</script>
+
+</body>
+  </html>
